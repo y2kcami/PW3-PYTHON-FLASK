@@ -1,0 +1,151 @@
+
+{% extends "base.html" %}
+{% block title %}Feed | Taekookly{% endblock %}
+
+{% block content %}
+
+<div class="feed-heading">
+    <div>
+        <p class="eyebrow mb-1">SUA COMUNIDADE</p>
+        <h1 class="h2 fw-bold mb-1">Feed de fotos</h1>
+        <p class="text-muted mb-0">Compartilhe um momento com todo mundo.</p>
+    </div>
+</div>
+
+<div class="post-card mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <img
+            src="{{ url_for('static', filename='uploads/' + usuario.foto_perfil) if usuario.foto_perfil else url_for('static', filename='img/avatar-padrao.png') }}"
+            class="avatar"
+            alt="Sua foto de perfil"
+        >
+
+        <div>
+            <div class="fw-semibold">{{ usuario.nome }}</div>
+            <div class="small text-muted">Sua foto de perfil</div>
+        </div>
+    </div>
+
+    <form
+        action="{{ url_for('atualizar_foto_perfil') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        class="mt-3"
+    >
+        <label class="form-label">Alterar foto de perfil</label>
+        <input
+            class="form-control mb-2"
+            type="file"
+            name="foto_perfil"
+            accept=".png,.jpg,.jpeg,.gif"
+            required
+        >
+        <button class="btn btn-primary btn-sm" type="submit">
+            Atualizar foto
+        </button>
+    </form>
+</div>
+
+<!-- Nova publicação -->
+<div class="post-card composer mb-4">
+    <h2 class="h5 fw-bold mb-3">Nova publicação</h2>
+
+    <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label">Escolha uma imagem</label>
+            <input
+                class="form-control"
+                type="file"
+                name="file"
+                accept=".png,.jpg,.jpeg,.gif"
+                required
+            >
+            <div class="form-text">
+                Formatos aceitos: PNG, JPG, JPEG e GIF.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Legenda</label>
+            <input
+                class="form-control"
+                type="text"
+                name="legenda"
+                maxlength="255"
+                placeholder="Escreva uma legenda..."
+            >
+        </div>
+
+        <button class="btn btn-primary px-4" type="submit">
+            Publicar foto
+        </button>
+    </form>
+</div>
+
+<!-- Publicações -->
+<div class="feed-list">
+    {% for post in posts %}
+
+    <article class="post-card mb-4">
+
+        <div class="d-flex align-items-center justify-content-between mb-3">
+
+            <div class="d-flex align-items-center gap-2">
+
+                <img
+                    src="{{ url_for('static', filename='uploads/' + post.autor.foto_perfil) if post.autor.foto_perfil else url_for('static', filename='img/avatar-padrao.png') }}"
+                    class="avatar"
+                    alt="Foto de {{ post.autor.nome }}"
+                >
+
+                <div>
+                    <div class="fw-semibold">{{ post.autor.nome }}</div>
+                    <div class="small text-muted">
+                        {{ post.data_criacao.strftime('%d/%m/%Y às %H:%M') }}
+                    </div>
+                </div>
+
+            </div>
+
+            {% if post.usuario_id == session.get('user_id') %}
+            <form
+                method="POST"
+                action="{{ url_for('excluir_post', post_id=post.id) }}"
+                onsubmit="return confirm('Deseja excluir esta publicação?')"
+            >
+                <button class="btn btn-sm btn-outline-danger" type="submit">
+                    Excluir
+                </button>
+            </form>
+            {% endif %}
+
+        </div>
+
+        <img
+            class="post-image"
+            src="{{ url_for('static', filename='uploads/' + post.imagem) }}"
+            alt="Foto publicada por {{ post.autor.nome }}"
+        >
+
+        {% if post.legenda %}
+        <p class="mt-3 mb-0">
+            <strong>{{ post.autor.nome }}</strong> {{ post.legenda }}
+        </p>
+        {% endif %}
+
+    </article>
+
+    {% else %}
+
+    <div class="empty-state text-center post-card">
+        <div class="empty-icon">▧</div>
+        <h2 class="h5 fw-bold">Ainda não há publicações</h2>
+        <p class="text-muted mb-0">
+            Seja a primeira pessoa a compartilhar uma foto!
+        </p>
+    </div>
+
+    {% endfor %}
+</div>
+
+{% endblock %}

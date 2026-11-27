@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Chat | Taekookly{% endblock %}
+{% block head %}
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="chat-layout">
+    <div class="chat-header">
+        <div>
+            <p class="eyebrow mb-1">CONVERSA DA COMUNIDADE</p>
+            <h1 class="h3 fw-bold mb-0">Chat coletivo</h1>
+        </div>
+        <span class="online-label"><span></span> Em tempo real</span>
+    </div>
+
+    <div id="mensagens" class="messages-area" aria-live="polite">
+        {% for mensagem in mensagens %}
+        <div class="message-item">
+            <strong class="message-author">{{ mensagem.autor.nome }}</strong>
+            <div class="message-text">{{ mensagem.conteudo }}</div>
+            <div class="message-time">{{ mensagem.data_envio.strftime('%d/%m/%Y %H:%M:%S') }}</div>
+        </div>
+        {% else %}
+        <div class="system-message" id="sem-mensagens">Ainda não há mensagens. Comece a conversa!</div>
+        {% endfor %}
+    </div>
+
+    <form id="form-chat" class="chat-form">
+        <input id="mensagem" class="form-control" type="text" maxlength="1000" placeholder="Digite sua mensagem..." autocomplete="off" required>
+        <button class="btn btn-primary px-4" type="submit">Enviar</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const socket = io();
+    const lista = document.getElementById("mensagens");
+    const formulario = document.getElementById("form-chat");
+    const campo = document.getElementById("mensagem");
+
+    function rolarParaBaixo() {
+        lista.scrollTop = lista.scrollHeight;
+    }
+    rolarParaBaixo();
+
+    socket.on("connect", () => {
+        socket.emit("join");
+    });
+
+    formulario.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const texto = campo.value.trim();
+        if (!texto) return;
+        socket.emit("msg", { mensagem: texto });
+        campo.value = "";
+        campo.focus();
+    });
+
+    socket.on("showmsg", (data) => {
+        const vazio = document.getElementById("sem-mensagens");
+        if (vazio) vazio.remove();
+
+        if (data.tipo === "sistema") {
+            const aviso = document.createElement("div");
+            aviso.className = "system-message";
+            aviso.textContent = data.mensagem;
+            lista.appendChild(aviso);
+        } else {
+            const item = document.createElement("div");
+            item.className = "message-item";
+
+            const autor = document.createElement("strong");
+            autor.className = "message-author";
+            autor.textContent = data.usuario;
+
+            const texto = document.createElement("div");
+            texto.className = "message-text";
+            texto.textContent = data.mensagem;
+
+            const horario = document.createElement("div");
+            horario.className = "message-time";
+            horario.textContent = data.data || "";
+
+            item.appendChild(autor);
+            item.appendChild(texto);
+            item.appendChild(horario);
+            lista.appendChild(item);
+        }
+        rolarParaBaixo();
+    });
+
+    socket.on("chat_error", (data) => {
+        alert(data.mensagem || "Erro ao enviar mensagem.");
+    });
+</script>
+{% endblock %}

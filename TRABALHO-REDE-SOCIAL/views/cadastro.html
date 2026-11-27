@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+{% block title %}Criar conta | Taekookly{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrap">
+    <div class="auth-card">
+
+        <div class="text-center mb-4">
+            <div class="brand-icon">✦</div>
+            <h1 class="h3 fw-bold mt-3">Crie sua conta</h1>
+            <p class="text-muted">Entre para compartilhar seus momentos.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="text-center mb-4">
+
+                <div class="profile-preview mx-auto mb-3">
+                    <img
+                        id="preview-foto"
+                        src="{{ url_for('static', filename='img/avatar-padrao.png') }}"
+                        alt="Prévia da foto de perfil"
+                    >
+                </div>
+
+                <label for="foto_perfil" class="btn btn-outline-primary btn-sm">
+                    Escolher foto
+                </label>
+
+                <input
+                    type="file"
+                    name="foto_perfil"
+                    id="foto_perfil"
+                    accept=".png,.jpg,.jpeg,.gif"
+                    class="d-none"
+                >
+
+                <p class="text-muted small mt-2">
+                    Foto opcional · PNG, JPG ou GIF
+                </p>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Nome ou nickname</label>
+                <input
+                    class="form-control"
+                    type="text"
+                    name="nome"
+                    maxlength="100"
+                    placeholder="Como quer ser chamado?"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">E-mail</label>
+                <input
+                    class="form-control"
+                    type="email"
+                    name="email"
+                    maxlength="120"
+                    placeholder="voce@email.com"
+                    required
+                >
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Senha</label>
+                <input
+                    class="form-control"
+                    type="password"
+                    name="senha"
+                    minlength="6"
+                    placeholder="Mínimo de 6 caracteres"
+                    required
+                >
+            </div>
+
+            <button class="btn btn-primary w-100 py-2" type="submit">
+                Cadastrar
+            </button>
+
+        </form>
+
+        <p class="text-center text-muted mt-4 mb-0">
+            Já tem uma conta?
+            <a href="{{ url_for('login') }}">Entrar</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const campoFoto = document.getElementById("foto_perfil");
+    const preview = document.getElementById("preview-foto");
+
+    campoFoto.addEventListener("change", function () {
+        const arquivo = this.files[0];
+
+        if (arquivo) {
+            preview.src = URL.createObjectURL(arquivo);
+        }
+    });
+</script>
+{% endblock %}
